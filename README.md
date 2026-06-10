@@ -1,28 +1,36 @@
 # P2P Web Share — Direct Browser-to-Browser File Transfer
-
-A lightweight, decentralized, and high-fidelity peer-to-peer (P2P) file sharing web application. Using WebRTC data channels, users can transfer files directly from one browser to another without uploading them to any intermediate server. A Node.js signaling server facilitates the initial handshake, but never reads, processes, or stores file data.
-
+ 
+A lightweight, decentralized peer-to-peer file sharing web app. Files stream directly from one browser to another via WebRTC data channels — no cloud storage, no intermediate server ever touches your data.
+ 
 ---
-
+ 
+## 🌐 Live Deployment
+ 
+| Service | URL |
+|---|---|
+| **Frontend** (Vercel) | **https://p2-p-web-share-frontend.vercel.app/** |
+| **Signaling Server** (Render) | **https://p2p-web-share-iiu8.onrender.com** |
+ 
+---
+ 
 ## ⚡ Key Features
-
-- **Direct P2P Streaming**: Bypasses cloud storage, transfer files directly between browser instances.
-- **Vibrant Glassmorphic UI**: High-fidelity dark mode dashboard with glowing components, smooth hover state indicators, and progress status tracking.
-- **Adaptive Chunked Transfer**: Splits files into 16KB chunks with native `bufferedAmount` backpressure handling to prevent browser memory leaks.
-- **SHA-256 Integrity Verification**: Automatically hashes the file client-side before sending and verifies it on reassembly to ensure zero data corruption.
-- **Graceful Disconnects**: Seamless connection drop detection with toast notifications and reset actions.
-- **Automatic Downloads**: Triggers file download instantly once the file signature matches.
-
+ 
+- **Direct P2P Streaming** — Files bypass cloud storage entirely, transferring directly between browser instances via WebRTC data channels.
+- **SHA-256 Integrity Verification** — File is hashed client-side before sending and verified on reassembly. A mismatch triggers a corruption alert instead of a silent bad download.
+- **Adaptive Chunked Transfer** — Files split into 16KB chunks with native `bufferedAmount` backpressure handling to prevent browser memory leaks on large transfers.
+- **Graceful Disconnects** — Connection drops are detected and surfaced as toast notifications with a clean reset action on both ends.
+- **Auto Download** — Once the checksum matches, the file downloads automatically with no extra clicks needed.
+- **Glassmorphic UI** — Dark mode dashboard with glowing components, smooth hover states, and live speed/ETA progress tracking.
 ---
-
-## 🏗️ Architecture Diagram
-
+ 
+## 🏗️ How It Works
+ 
 ```mermaid
 sequenceDiagram
     participant Sender as Sender Browser
     participant Signal as Node.js Signaling Server
     participant Receiver as Receiver Browser
-
+ 
     Sender->>Signal: Create Room (roomId)
     Receiver->>Signal: Join Room (roomId)
     Signal->>Sender: Peer Joined (Receiver socket ID)
@@ -45,11 +53,11 @@ sequenceDiagram
         Receiver->>Receiver: Alert user of file corruption
     end
 ```
-
+ 
 ---
-
+ 
 ## 📂 Project Structure
-
+ 
 ```
 mars_project/
 ├── backend/
@@ -58,71 +66,50 @@ mars_project/
 ├── frontend/
 │   ├── package.json
 │   ├── vite.config.js       # Vite configuration with Node polyfill aliases
-│   ├── index.html           # Main HTML with SEO meta tags & Google fonts
+│   ├── index.html
 │   └── src/
 │       ├── main.jsx         # App entrypoint (sets up window polyfills)
-│       ├── App.jsx          # Main React component (coordinating signaling & WebRTC)
-│       └── index.css        # Premium glassmorphism design system CSS
+│       ├── App.jsx          # Main React component (signaling & WebRTC)
+│       └── index.css        # Glassmorphism design system CSS
 └── README.md
 ```
-
+ 
 ---
-
-## 🚀 Getting Started
-
+ 
+## 🚀 Local Setup
+ 
 ### Prerequisites
-Make sure you have Node.js (v18+) and npm installed on your machine.
-
+Node.js v18+ and npm.
+ 
+### Step 1 — Run the signaling server
+```bash
+cd backend
+npm install
+npm start
+# Server starts at http://localhost:4000
+```
+ 
+### Step 2 — Run the frontend
+```bash
+cd ../frontend
+npm install
+npm run dev
+# App starts at http://localhost:5173
+```
+ 
 ---
-
-### Step 1: Run the Signaling Server
-1. Navigate to the `backend` folder:
-   ```bash
-   cd backend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the server:
-   ```bash
-   npm start
-   ```
-   The signaling server will start on **`http://localhost:4000`**.
-
+ 
+## 🧪 Usage Guide
+ 
+1. **Start sharing** — Open the app and drag & drop a file (up to 50MB) or browse to select one. A unique room ID and shareable link generate automatically.
+2. **Share the link** — Send the room link or ID to the receiver. They open it in their browser; the signaling server connects both peers and the WebRTC handshake completes, flipping the status badge to **Connected (P2P)**.
+3. **Transfer in real time** — Progress percentage, speed (MB/s), and ETA update live as chunks stream across. On completion, the receiver's SHA-256 hash is compared to the sender's signature — match triggers auto-download, mismatch alerts the user.
+4. **Disconnect handling** — Closing a tab or clicking "Reset & Start Over" sends a notification to the other peer, returning both sides to idle safely.
 ---
-
-### Step 2: Run the Frontend Application
-1. Navigate to the `frontend` folder:
-   ```bash
-   cd ../frontend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the development server:
-   ```bash
-   npm run dev
-   ```
-   Open **`http://localhost:5173`** in your browser.
-
----
-
-## 🧪 Verification & Usage Guide
-
-1. **Start Sharing**:
-   - Open **`http://localhost:5173`** in Browser Window 1 (Sender).
-   - Drag and drop a file (up to 50MB) or browse to select one.
-   - A unique Room ID and share link will generate (e.g. `http://localhost:5173/#abcd`).
-   - Copy the share link or Room ID.
-
-2. **Receive File**:
-   - Open the copied sharing URL in Browser Window 2 (Receiver) or enter the room code manually on the home screen.
-   - The signaling server will connect both browsers.
-   - The WebRTC handshake completes automatically, changing the status badge to **Connected (P2P)**.
-   - The file will stream in real-time, showing progress percentage, speed (MB/s), and ETA.
-   - When the transfer completes, the receiver calculates the SHA-256 hash of the reassembled chunks, compares it to the sender's signature, and triggers the file download automatically.
-
-3. **Graceful Disconnect**:
-   - If you close one tab or click "Reset & Start Over", the other browser receives a toast notification informing them of the connection drop, returning the state back to idle safely.
+ 
+## 🛠️ Tech Stack
+ 
+**Frontend** — React, Vite, WebRTC, Socket.io client, Web Crypto API
+ 
+**Backend** — Node.js, Express, Socket.io
+ 
